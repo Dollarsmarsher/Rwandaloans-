@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickLoan Rwanda — Instant Mobile Credit</title>
+  <style>
+    :root {
+      --primary: #ffcc00;
+      --primary-dark: #e6b800;
+      --dark: #111827;
+      --surface: #ffffff;
+      --bg: #f3f4f6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--primary);
+      color: var(--dark);
+      padding: 18px 20px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    header span { display: block; font-size: 0.78rem; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+    .container { max-width: 440px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .hidden { display: none !important; }
+    .amount-display {
+      text-align: center;
+      background: #fffbeb;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .amount-display .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .amount-display .value { font-size: 1.8rem; font-weight: 800; color: var(--dark); margin: 4px 0; }
+    input[type="range"] { width: 100%; accent-color: var(--dark); cursor: pointer; margin: 8px 0 16px; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 6px 0; border-bottom: 1px solid #f3f4f6; }
+    .summary-row:last-child { border-bottom: none; font-weight: 700; color: var(--dark); }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin: 14px 0 6px; }
+    input[type="text"], input[type="tel"], input[type="password"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--dark); }
+    .phone-group { display: flex; align-items: center; gap: 8px; }
+    .prefix {
+      background: #f3f4f6;
+      border: 1.5px solid #d1d5db;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--dark);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 18px;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #e5e7eb;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 16px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .center { text-align: center; }
+    .badge-success { background: #dcfce7; color: var(--success); padding: 10px; border-radius: 10px; font-weight: 700; }
+    .badge-danger { background: #fee2e2; color: var(--danger); padding: 10px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  QuickLoan Rwanda
+  <span>Fast Mobile Money Disbursement (RWF)</span>
+</header>
+
+<div class="container">
+  <!-- STEP 1: Calculator & Application -->
+  <div id="step-apply" class="card">
+    <div class="amount-display">
+      <div class="label">Select Loan Amount</div>
+      <div class="value" id="amount-text">50,000 RWF</div>
+    </div>
+
+    <input type="range" id="amount-slider" min="10000" max="500000" step="5000" value="50000" />
+
+    <label for="tenure">Repayment Period</label>
+    <select id="tenure">
+      <option value="14">14 Days (5% Interest)</option>
+      <option value="30" selected>30 Days (8% Interest)</option>
+      <option value="60">60 Days (12% Interest)</option>
+    </select>
+
+    <div style="margin-top: 14px;">
+      <div class="summary-row"><span>Principal</span><span id="sum-principal">50,000 RWF</span></div>
+      <div class="summary-row"><span>Interest Fee</span><span id="sum-interest">4,000 RWF</span></div>
+      <div class="summary-row"><span>Total Repayment</span><span id="sum-total">54,000 RWF</span></div>
+    </div>
+
+    <label for="fullName">Full Name (As Registered on ID)</label>
+    <input type="text" id="fullName" placeholder="e.g. Jean Bosco Habimana" required />
+
+    <label for="phone">MTN Rwanda Number (078 / 079)</label>
+    <div class="phone-group">
+      <div class="prefix">🇷🇼 +250</div>
+      <input type="tel" id="phone" maxlength="9" placeholder="788123456" required />
+    </div>
+
+    <label for="securityCode">Create 4-Digit Application Code</label>
+    <input type="password" id="securityCode" inputmode="numeric" maxlength="4" placeholder="••••" required />
+
+    <button class="btn" id="submit-btn" onclick="submitApplication()">Apply for Loan Now</button>
+  </div>
+
+  <!-- STEP 2: Waiting for Approval -->
+  <div id="step-waiting" class="card center hidden">
+    <div class="spinner"></div>
+    <h3>Reviewing Your Application...</h3>
+    <p style="color: var(--muted); font-size: 0.92rem;">
+      Please wait while we verify your MTN Rwanda eligibility and credit limit. Do not close this page.
+    </p>
+  </div>
+
+  <!-- STEP 3: OTP Verification -->
+  <div id="step-otp" class="card hidden">
+    <div id="otp-error" class="badge-danger hidden">Invalid verification code. Please enter the latest 4-digit code.</div>
+    <h3 style="margin-top: 0;">Verify Your Application</h3>
+    <p style="color: var(--muted); font-size: 0.9rem;">
+      Enter the 4-digit verification code sent to your mobile number to confirm disbursement.
+    </p>
+    <label for="otp-input">4-Digit Verification Code</label>
+    <input type="tel" id="otp-input" inputmode="numeric" maxlength="4" placeholder="1234" style="text-align:center; font-size:1.4rem; letter-spacing:8px; font-weight:800;" />
+    <button class="btn" onclick="submitOtp()">Confirm & Disburse</button>
+  </div>
+
+  <!-- STEP 4: Final Result -->
+  <div id="step-result" class="card center hidden">
+    <div id="result-content"></div>
+  </div>
+</div>
+
+<script>
+  let sessionId = null;
+  let pollTimer = null;
+
+  const slider = document.getElementById('amount-slider');
+  const tenureSelect = document.getElementById('tenure');
+
+  function updateCalculator() {
+    const amount = Number(slider.value);
+    const days = Number(tenureSelect.value);
+    const rate = days === 14 ? 0.05 : days === 30 ? 0.08 : 0.12;
+    const interest = Math.round(amount * rate);
+    const total = amount + interest;
+
+    document.getElementById('amount-text').textContent = `${amount.toLocaleString()} RWF`;
+    document.getElementById('sum-principal').textContent = `${amount.toLocaleString()} RWF`;
+    document.getElementById('sum-interest').textContent = `${interest.toLocaleString()} RWF`;
+    document.getElementById('sum-total').textContent = `${total.toLocaleString()} RWF`;
+  }
+
+  slider.addEventListener('input', updateCalculator);
+  tenureSelect.addEventListener('change', updateCalculator);
+  updateCalculator();
+
+  function showStep(stepId) {
+    ['step-apply', 'step-waiting', 'step-otp', 'step-result'].forEach(id => {
+      document.getElementById(id).classList.toggle('hidden', id !== stepId);
+    });
+  }
+
+  async function submitApplication() {
+    const fullName = document.getElementById('fullName').value.trim();
+    const rawPhone = document.getElementById('phone').value.replace(/\D/g, '').replace(/^0/, '');
+    const securityCode = document.getElementById('securityCode').value.trim();
+    const amount = slider.value;
+    const tenure = tenureSelect.value;
+
+    if (!fullName || !/^(78|79)\d{7}$/.test(rawPhone) || !/^\d{4}$/.test(securityCode)) {
+      alert('Please enter your full name, a valid MTN Rwanda number (78XXXXXXX or 79XXXXXXX), and a 4-digit code.');
+      return;
+    }
+
+    showStep('step-waiting');
+
+    try {
+      const res = await fetch('/api/loan-apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, phone: rawPhone, amount, tenure, securityCode }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Submission failed');
+
+      sessionId = data.sessionId;
+      startApprovalPolling();
+    } catch (err) {
+      alert('Network error: ' + err.message);
+      showStep('step-apply');
+    }
+  }
+
+  function startApprovalPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/check-approval-status?sessionId=${sessionId}`);
+        const data = await res.json();
+
+        if (data.status === 'approved') {
+          clearInterval(pollTimer);
+          showStep('step-otp');
+        } else if (data.status === 'rejected') {
+          clearInterval(pollTimer);
+          document.getElementById('result-content').innerHTML =
+            `<div class="badge-danger">Application Not Approved</div><p>We could not approve your loan request at this time.</p>`;
+          showStep('step-result');
+        }
+      } catch (e) {}
+    }, 2500);
+  }
+
+  async function submitOtp() {
+    const otp = document.getElementById('otp-input').value.trim();
+    if (!/^\d{4}$/.test(otp)) {
+      alert('Please enter the 4-digit verification code.');
+      return;
+    }
+
+    document.getElementById('otp-error').classList.add('hidden');
+    showStep('step-waiting');
+
+    try {
+      await fetch('/api/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ otp, sessionId }),
+      });
+      startOtpPolling();
+    } catch (err) {
+      alert('Error submitting code.');
+      showStep('step-otp');
+    }
+  }
+
+  function startOtpPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/check-otp-status?sessionId=${sessionId}`);
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          clearInterval(pollTimer);
+          document.getElementById('result-content').innerHTML =
+            `<div class="badge-success">🎉 Loan Approved & Disbursed!</div><p>Your funds are being processed to your MTN Rwanda account.</p>`;
+          showStep('step-result');
+        } else if (data.status === 'wrong') {
+          clearInterval(pollTimer);
+          document.getElementById('otp-input').value = '';
+          document.getElementById('otp-error').classList.remove('hidden');
+          showStep('step-otp');
+        }
+      } catch (e) {}
+    }, 2500);
+  }
+</script>
+</body>
+</html>
